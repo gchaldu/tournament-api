@@ -7,7 +7,7 @@ status: approved
 
 ## Tareas
 
-### [ ] T1: Crear la persistencia y registrar torneos con validaciones de entrada.
+### [x] T1: Crear la persistencia y registrar torneos con validaciones de entrada.
 - Cubre: E1, E2, E7
 - Tests: E1, E2 y E7 en TournamentScenarioTests
 - Skills: clean-code, dto-mapping, error-handling, solid, testing
