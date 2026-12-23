@@ -130,6 +130,33 @@ class TournamentScenarioTests {
 			.andExpect(jsonPath("$.length()").value(0));
 	}
 
+	@Test
+	@DisplayName("E5: Consultar un torneo existente por id responde 200")
+	void findingExistingTournamentByIdReturns200() throws Exception {
+		TournamentRequest request = new TournamentRequest(
+			"Copa Apertura",
+			LocalDate.of(2026, 7, 1),
+			LocalDate.of(2026, 7, 20)
+		);
+		registerTournament(request).andExpect(status().isCreated());
+
+		mockMvc.perform(get(TOURNAMENTS_URL + "/1"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.id").value(1))
+			.andExpect(jsonPath("$.name").value("Copa Apertura"))
+			.andExpect(jsonPath("$.startDate").value("2026-07-01"))
+			.andExpect(jsonPath("$.endDate").value("2026-07-20"));
+	}
+
+	@Test
+	@DisplayName("E6: Consultar un torneo inexistente por id responde 404")
+	void findingNonExistentTournamentByIdReturns404() throws Exception {
+		mockMvc.perform(get(TOURNAMENTS_URL + "/99"))
+			.andExpect(status().isNotFound())
+			.andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+			.andExpect(jsonPath("$.detail").value("No existe el torneo con id 99"));
+	}
+
 	private ResultActions registerTournament(TournamentRequest request) throws Exception {
 		return mockMvc.perform(post(TOURNAMENTS_URL)
 			.contentType(MediaType.APPLICATION_JSON)

@@ -2,6 +2,7 @@ package com.devtalles.tournament.tournament.service;
 
 import com.devtalles.tournament.tournament.dto.TournamentRequest;
 import com.devtalles.tournament.tournament.dto.TournamentResponse;
+import com.devtalles.tournament.tournament.exception.TournamentNotFoundException;
 import com.devtalles.tournament.tournament.mapper.TournamentMapper;
 import com.devtalles.tournament.tournament.model.Tournament;
 import com.devtalles.tournament.tournament.repository.TournamentRepository;
@@ -32,5 +33,12 @@ public class TournamentService {
 		return tournamentRepository.findAllByOrderByIdAsc().stream()
 			.map(tournamentMapper::toResponse)
 			.toList();
+	}
+
+	@Transactional(readOnly = true)
+	public TournamentResponse findTournament(Long id) {
+		return tournamentRepository.findById(id)
+			.map(tournamentMapper::toResponse)
+			.orElseThrow(() -> new TournamentNotFoundException(id));
 	}
 }

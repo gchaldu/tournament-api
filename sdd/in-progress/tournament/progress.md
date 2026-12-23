@@ -13,3 +13,7 @@ id: tournament
 ### T2
 - Hizo: Agregó el listado de torneos ordenado por id y los escenarios E3 y E4.
 - Evidencia: `./scripts/verify.sh` terminó con `BUILD SUCCESS`: 23 tests, 0 fallos, 0 errores y 0 omitidos.
+
+### T3
+- Hizo: Agregó la consulta de torneos por id, la respuesta 404 para torneos inexistentes y los escenarios E5 y E6.
+- Evidencia: `./scripts/verify.sh` terminó con `BUILD SUCCESS`: 25 tests, 0 fallos, 0 errores y 0 omitidos.

@@ -17,7 +17,7 @@ status: approved
 - Tests: E3 y E4 en TournamentScenarioTests
 - Skills: clean-code, dto-mapping, solid, testing
 
-### [ ] T3: Consultar un torneo por id y responder si no existe.
+### [x] T3: Consultar un torneo por id y responder si no existe.
 - Cubre: E5, E6
 - Tests: E5 y E6 en TournamentScenarioTests
 - Skills: clean-code, dto-mapping, error-handling, solid, testing
