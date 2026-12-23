@@ -1,6 +1,6 @@
 ---
 id: team
-status: draft
+status: approved
 related:
 ---
 
