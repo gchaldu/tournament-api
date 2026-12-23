@@ -1,4 +1,4 @@
-package com.example.app.architecture;
+package com.devtalles.tournament.architecture;
 
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
@@ -12,7 +12,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
 @AnalyzeClasses(
-        packages = "com.example.app",
+        packages = "com.devtalles.tournament",
         importOptions = ImportOption.DoNotIncludeTests.class
 )
 class SolidArchitectureTests {
@@ -23,7 +23,7 @@ class SolidArchitectureTests {
 
     @ArchTest
     static final ArchRule FEATURES_ONLY_USE_OTHER_APIS = slices()
-            .matching("com.example.app.(*)..")
+            .matching("com.devtalles.tournament.(*)..")
             .should().notDependOnEachOther()
             .ignoreDependency(alwaysTrue(), resideInAnyPackage("..api..", "..shared.."));
 

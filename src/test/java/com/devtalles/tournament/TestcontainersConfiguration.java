@@ -1,4 +1,4 @@
-package com.example.app;
+package com.devtalles.tournament;
 
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;

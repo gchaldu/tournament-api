@@ -1,4 +1,4 @@
-package com.example.app.architecture;
+package com.devtalles.tournament.architecture;
 
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.importer.ImportOption;
@@ -15,7 +15,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.constructors;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
 
 @AnalyzeClasses(
-        packages = "com.example.app",
+        packages = "com.devtalles.tournament",
         importOptions = ImportOption.OnlyIncludeTests.class
 )
 class TestingArchitectureTests {
@@ -23,12 +23,12 @@ class TestingArchitectureTests {
     @ArchTest
     static final ArchRule SCENARIO_TESTS_LIVE_IN_FEATURE_PACKAGE = classes()
             .that().haveSimpleNameEndingWith("ScenarioTests")
-            .should().resideInAPackage("com.example.app.*");
+            .should().resideInAPackage("com.devtalles.tournament.*");
 
     @ArchTest
     static final ArchRule SPRING_BOOT_TESTS_ARE_SCENARIO_TESTS = classes()
             .that().areAnnotatedWith(SpringBootTest.class)
-            .and().resideOutsideOfPackage("com.example.app")
+            .and().resideOutsideOfPackage("com.devtalles.tournament")
             .should().haveSimpleNameEndingWith("ScenarioTests");
 
     @ArchTest

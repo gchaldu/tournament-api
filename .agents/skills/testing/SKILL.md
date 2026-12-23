@@ -20,7 +20,7 @@ Es una skill del proyecto. Explica cómo se escriben los tests de escenario y de
 Una clase de tests de escenario por feature, en su paquete. El test recorre toda la feature, así que no va en un subpaquete como `rental/controller`.
 
 ```java
-package com.example.app.rental;
+package com.devtalles.tournament.rental;
 
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest

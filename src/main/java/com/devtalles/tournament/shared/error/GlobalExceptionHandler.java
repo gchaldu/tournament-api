@@ -1,4 +1,4 @@
-package com.example.app.shared.error;
+package com.devtalles.tournament.shared.error;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

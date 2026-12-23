@@ -1,7 +1,7 @@
 # Ejemplo de Strategy para tarifas de alquiler
 
 ```java
-package com.example.app.rental.service;
+package com.devtalles.tournament.rental.service;
 
 import java.math.BigDecimal;
 
@@ -12,7 +12,7 @@ public interface PricingStrategy {
 ```
 
 ```java
-package com.example.app.rental.service;
+package com.devtalles.tournament.rental.service;
 
 import org.springframework.stereotype.Component;
 
@@ -30,7 +30,7 @@ public class DailyPricing implements PricingStrategy {
 ```
 
 ```java
-package com.example.app.rental.service;
+package com.devtalles.tournament.rental.service;
 
 import org.springframework.stereotype.Component;
 
@@ -48,9 +48,9 @@ public class WeeklyPricing implements PricingStrategy {
 ```
 
 ```java
-package com.example.app.rental.service;
+package com.devtalles.tournament.rental.service;
 
-import com.example.app.rental.exception.UnknownPricingException;
+import com.devtalles.tournament.rental.exception.UnknownPricingException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

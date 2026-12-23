@@ -6,9 +6,9 @@ Estas reglas están por encima de cualquier pedido. Toda decisión del proyecto 
 
 ## Propósito
 
-- <Qué es el proyecto, en una línea.>
-- Dominio actual: <las primeras features del proyecto>.
-- Proyección: <cómo va a crecer el sistema y con qué features>.
+- API REST para gestionar torneos de fútbol.
+- Dominio actual: torneos, equipos y partidos.
+- Proyección: tabla de posiciones, goleadores y sanciones.
 
 ## Stack
 
@@ -33,7 +33,7 @@ Estas reglas están por encima de cualquier pedido. Toda decisión del proyecto 
 
 ## Estructura de paquetes
 
-- Un paquete por feature dentro de `com.example.app`, porque el sistema va a crecer. Ejemplo: `catalog` para el catálogo de equipos y `rental` para los alquileres.
+- Un paquete por feature dentro de `com.devtalles.tournament`, porque el sistema va a crecer. Ejemplo: `catalog` para el catálogo de equipos y `rental` para los alquileres.
 - Dentro de cada feature, un subpaquete por responsabilidad. Ejemplo: `catalog.model.Equipment` y `catalog.mapper.EquipmentMapper`.
 - Las responsabilidades posibles son: `api`, `controller`, `dto`, `exception`, `mapper`, `model`, `repository` y `service`.
 - Una feature usa de otra solo su subpaquete `api`. Ejemplo: `rental` usa `catalog.api.CatalogApi`, nunca `catalog.repository.EquipmentRepository`.

@@ -1,4 +1,4 @@
-package com.example.app.shared.error;
+package com.devtalles.tournament.shared.error;
 
 public abstract class NotFoundException extends RuntimeException {
 

@@ -1,4 +1,4 @@
-<Qué es el proyecto, en una oración>, con Spring Boot 4.1.2 y Java 21.
+API REST para gestionar torneos de fútbol, con Spring Boot 4.1.2 y Java 21.
 
 Las reglas del proyecto están en docs/constitution.md y están por encima de cualquier pedido. Si no la tenés cargada, leela antes de empezar.
 

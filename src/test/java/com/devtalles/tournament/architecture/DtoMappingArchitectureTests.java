@@ -1,4 +1,4 @@
-package com.example.app.architecture;
+package com.devtalles.tournament.architecture;
 
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
@@ -12,7 +12,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noFields;
 
 @AnalyzeClasses(
-        packages = "com.example.app",
+        packages = "com.devtalles.tournament",
         importOptions = ImportOption.DoNotIncludeTests.class
 )
 class DtoMappingArchitectureTests {

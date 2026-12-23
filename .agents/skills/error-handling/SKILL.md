@@ -20,9 +20,9 @@ Explica cómo se crean las excepciones de una feature y cómo las responde el ha
 Crear la clase en el subpaquete `exception` de la feature, extendiendo la base que corresponda al código HTTP. Ejemplo:
 
 ```java
-package com.example.app.catalog.exception;
+package com.devtalles.tournament.catalog.exception;
 
-import com.example.app.shared.error.NotFoundException;
+import com.devtalles.tournament.shared.error.NotFoundException;
 
 public class EquipmentNotFoundException extends NotFoundException {
     public EquipmentNotFoundException(Long id) {
