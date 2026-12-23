@@ -11,6 +11,8 @@ import com.devtalles.tournament.tournament.api.TournamentApi;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 public class MatchService {
 
@@ -39,6 +41,14 @@ public class MatchService {
 		Match match = matchMapper.toEntity(request, tournamentId);
 		validateMatchIsNotRegistered(match);
 		return matchMapper.toResponse(matchRepository.save(match));
+	}
+
+	@Transactional(readOnly = true)
+	public List<MatchResponse> listMatches(Long tournamentId) {
+		tournamentApi.validateTournamentExists(tournamentId);
+		return matchRepository.findAllByTournamentIdOrderByDateAscIdAsc(tournamentId).stream()
+			.map(matchMapper::toResponse)
+			.toList();
 	}
 
 	private void validateMatchIsNotRegistered(Match match) {

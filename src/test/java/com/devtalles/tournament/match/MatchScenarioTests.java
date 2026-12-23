@@ -22,6 +22,7 @@ import tools.jackson.databind.ObjectMapper;
 import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -64,6 +65,62 @@ class MatchScenarioTests {
 			.andExpect(jsonPath("$.date").value(MATCH_DATE.toString()));
 
 		assertThat(matchRepository.count()).isEqualTo(1);
+	}
+
+	@Test
+	@DisplayName("E2: Listar los partidos de un torneo responde 200 filtrados y ordenados por fecha e id")
+	void listingRegisteredMatchesReturns200FilteredByTournamentAndOrderedByDateAndId() throws Exception {
+		Long firstTournamentId = createTournament("Copa Apertura");
+		Long secondTournamentId = createTournament("Copa Clausura");
+		Long homeTeamId = createTeam(firstTournamentId, "Equipo Rojo");
+		Long awayTeamId = createTeam(firstTournamentId, "Equipo Azul");
+		Long otherHomeTeamId = createTeam(secondTournamentId, "Equipo Verde");
+		Long otherAwayTeamId = createTeam(secondTournamentId, "Equipo Amarillo");
+		LocalDate olderMatchDate = MATCH_DATE.minusDays(2);
+		registerMatch(firstTournamentId, new MatchRequest(homeTeamId, awayTeamId, 2, 1, MATCH_DATE))
+			.andExpect(status().isCreated());
+		registerMatch(secondTournamentId, new MatchRequest(otherHomeTeamId, otherAwayTeamId, 1, 0, olderMatchDate))
+			.andExpect(status().isCreated());
+		registerMatch(firstTournamentId, new MatchRequest(homeTeamId, awayTeamId, 0, 0, olderMatchDate))
+			.andExpect(status().isCreated());
+		registerMatch(firstTournamentId, new MatchRequest(awayTeamId, homeTeamId, 3, 2, olderMatchDate))
+			.andExpect(status().isCreated());
+
+		listMatches(firstTournamentId)
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.length()").value(3))
+			.andExpect(jsonPath("$[0].id").value(3))
+			.andExpect(jsonPath("$[0].tournamentId").value(firstTournamentId.intValue()))
+			.andExpect(jsonPath("$[0].homeTeamId").value(homeTeamId.intValue()))
+			.andExpect(jsonPath("$[0].awayTeamId").value(awayTeamId.intValue()))
+			.andExpect(jsonPath("$[0].homeGoals").value(0))
+			.andExpect(jsonPath("$[0].awayGoals").value(0))
+			.andExpect(jsonPath("$[0].date").value(olderMatchDate.toString()))
+			.andExpect(jsonPath("$[1].id").value(4))
+			.andExpect(jsonPath("$[1].tournamentId").value(firstTournamentId.intValue()))
+			.andExpect(jsonPath("$[1].homeTeamId").value(awayTeamId.intValue()))
+			.andExpect(jsonPath("$[1].awayTeamId").value(homeTeamId.intValue()))
+			.andExpect(jsonPath("$[1].homeGoals").value(3))
+			.andExpect(jsonPath("$[1].awayGoals").value(2))
+			.andExpect(jsonPath("$[1].date").value(olderMatchDate.toString()))
+			.andExpect(jsonPath("$[2].id").value(1))
+			.andExpect(jsonPath("$[2].tournamentId").value(firstTournamentId.intValue()))
+			.andExpect(jsonPath("$[2].homeTeamId").value(homeTeamId.intValue()))
+			.andExpect(jsonPath("$[2].awayTeamId").value(awayTeamId.intValue()))
+			.andExpect(jsonPath("$[2].homeGoals").value(2))
+			.andExpect(jsonPath("$[2].awayGoals").value(1))
+			.andExpect(jsonPath("$[2].date").value(MATCH_DATE.toString()));
+	}
+
+	@Test
+	@DisplayName("E3: Listar los partidos de un torneo sin registros responde 200 con una lista vacía")
+	void listingMatchesWithoutRegistrationsReturns200AndEmptyList() throws Exception {
+		Long tournamentId = createTournament("Copa Apertura");
+
+		listMatches(tournamentId)
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$").isArray())
+			.andExpect(jsonPath("$.length()").value(0));
 	}
 
 	@Test
@@ -171,6 +228,19 @@ class MatchScenarioTests {
 			));
 
 		assertThat(matchRepository.count()).isEqualTo(1);
+	}
+
+	@Test
+	@DisplayName("E10: Listar los partidos de un torneo inexistente responde 404")
+	void listingMatchesInNonExistentTournamentReturns404() throws Exception {
+		listMatches(99L)
+			.andExpect(status().isNotFound())
+			.andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+			.andExpect(jsonPath("$.detail").value("No existe el torneo con id 99"));
+	}
+
+	private ResultActions listMatches(Long tournamentId) throws Exception {
+		return mockMvc.perform(get(TOURNAMENTS_URL + "/" + tournamentId + "/matches"));
 	}
 
 	private Long createTournament(String name) throws Exception {
