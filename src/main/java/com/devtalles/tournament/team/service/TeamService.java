@@ -10,6 +10,8 @@ import com.devtalles.tournament.tournament.api.TournamentApi;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 public class TeamService {
 
@@ -29,6 +31,14 @@ public class TeamService {
 		validateTeamNameIsAvailable(tournamentId, request.name());
 		Team team = teamMapper.toEntity(request, tournamentId);
 		return teamMapper.toResponse(teamRepository.save(team));
+	}
+
+	@Transactional(readOnly = true)
+	public List<TeamResponse> listTeams(Long tournamentId) {
+		tournamentApi.validateTournamentExists(tournamentId);
+		return teamRepository.findAllByTournamentIdOrderByIdAsc(tournamentId).stream()
+			.map(teamMapper::toResponse)
+			.toList();
 	}
 
 	private void validateTeamNameIsAvailable(Long tournamentId, String name) {
