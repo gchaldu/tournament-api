@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ruleset name="Reglas del proyecto"
+	xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
+	<description>Reglas de PMD para verificar el código limpio del proyecto.</description>
+
+	<rule ref="category/java/codestyle.xml/UnnecessaryImport"/>
+	<rule ref="category/java/bestpractices.xml/UnusedLocalVariable"/>
+	<rule ref="category/java/bestpractices.xml/UnusedPrivateField"/>
+	<rule ref="category/java/bestpractices.xml/UnusedPrivateMethod"/>
+
+	<rule name="TooManyMethodParameters"
+		language="java"
+		class="net.sourceforge.pmd.lang.rule.xpath.XPathRule"
+		message="Un método recibe tres parámetros como máximo">
+		<description>Un método recibe tres parámetros como máximo; el constructor que recibe dependencias queda afuera.</description>
+		<priority>3</priority>
+		<properties>
+			<property name="xpath">
+				<value>//MethodDeclaration[count(FormalParameters/FormalParameter) > 3]</value>
+			</property>
+		</properties>
+	</rule>
+</ruleset>
