@@ -8,6 +8,8 @@ import com.devtalles.tournament.tournament.repository.TournamentRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 public class TournamentService {
 
@@ -23,5 +25,12 @@ public class TournamentService {
 	public TournamentResponse createTournament(TournamentRequest request) {
 		Tournament tournament = tournamentMapper.toEntity(request);
 		return tournamentMapper.toResponse(tournamentRepository.save(tournament));
+	}
+
+	@Transactional(readOnly = true)
+	public List<TournamentResponse> listTournaments() {
+		return tournamentRepository.findAllByOrderByIdAsc().stream()
+			.map(tournamentMapper::toResponse)
+			.toList();
 	}
 }

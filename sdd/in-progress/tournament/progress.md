@@ -9,3 +9,7 @@ id: tournament
 ### T1
 - Hizo: Creó la persistencia y el alta de torneos con validaciones de entrada, junto con los escenarios E1, E2 y E7.
 - Evidencia: `./scripts/verify.sh` terminó con `BUILD SUCCESS`: 21 tests, 0 fallos, 0 errores y 0 omitidos.
+
+### T2
+- Hizo: Agregó el listado de torneos ordenado por id y los escenarios E3 y E4.
+- Evidencia: `./scripts/verify.sh` terminó con `BUILD SUCCESS`: 23 tests, 0 fallos, 0 errores y 0 omitidos.

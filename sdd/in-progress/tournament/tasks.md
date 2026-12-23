@@ -12,7 +12,7 @@ status: approved
 - Tests: E1, E2 y E7 en TournamentScenarioTests
 - Skills: clean-code, dto-mapping, error-handling, solid, testing
 
-### [ ] T2: Listar todos los torneos ordenados por id.
+### [x] T2: Listar todos los torneos ordenados por id.
 - Cubre: E3, E4
 - Tests: E3 y E4 en TournamentScenarioTests
 - Skills: clean-code, dto-mapping, solid, testing

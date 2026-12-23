@@ -18,6 +18,7 @@ import tools.jackson.databind.ObjectMapper;
 import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -89,6 +90,44 @@ class TournamentScenarioTests {
 			.andExpect(jsonPath("$.errors.endDateValid").exists());
 
 		assertThat(tournamentRepository.count()).isZero();
+	}
+
+	@Test
+	@DisplayName("E3: Listar torneos registrados responde 200 ordenados por id")
+	void listingRegisteredTournamentsReturns200OrderedById() throws Exception {
+		TournamentRequest firstRequest = new TournamentRequest(
+			"Copa Apertura",
+			LocalDate.of(2026, 7, 1),
+			LocalDate.of(2026, 7, 20)
+		);
+		TournamentRequest secondRequest = new TournamentRequest(
+			"Copa Clausura",
+			LocalDate.of(2026, 8, 1),
+			LocalDate.of(2026, 8, 20)
+		);
+		registerTournament(firstRequest).andExpect(status().isCreated());
+		registerTournament(secondRequest).andExpect(status().isCreated());
+
+		mockMvc.perform(get(TOURNAMENTS_URL))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.length()").value(2))
+			.andExpect(jsonPath("$[0].id").value(1))
+			.andExpect(jsonPath("$[0].name").value("Copa Apertura"))
+			.andExpect(jsonPath("$[0].startDate").value("2026-07-01"))
+			.andExpect(jsonPath("$[0].endDate").value("2026-07-20"))
+			.andExpect(jsonPath("$[1].id").value(2))
+			.andExpect(jsonPath("$[1].name").value("Copa Clausura"))
+			.andExpect(jsonPath("$[1].startDate").value("2026-08-01"))
+			.andExpect(jsonPath("$[1].endDate").value("2026-08-20"));
+	}
+
+	@Test
+	@DisplayName("E4: Listar torneos sin registros responde 200 con una lista vacía")
+	void listingTournamentsWithoutRegistrationsReturns200AndEmptyList() throws Exception {
+		mockMvc.perform(get(TOURNAMENTS_URL))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$").isArray())
+			.andExpect(jsonPath("$.length()").value(0));
 	}
 
 	private ResultActions registerTournament(TournamentRequest request) throws Exception {
