@@ -97,6 +97,7 @@ Estas reglas están por encima de cualquier pedido. Toda decisión del proyecto 
 - Antes de escribir, explora el código y los documentos que toca el pedido.
 - Si el pedido tiene un solo paso, hace el cambio directo. Ejemplo: "Corregí el mensaje de EquipmentNotFoundException".
 - Si un pedido suelto, fuera del ciclo SDD, tiene dos o más pasos, escribe la lista de pasos y espera nuestro OK antes del primer cambio. Ejemplo: "Agregá la marca al equipo" son cuatro pasos: la migración, el campo en Equipment, los DTOs con su mapper y el test.
+- Si una revisión encuentra algo para corregir, muestra el informe completo y espera nuestro OK antes de cambiar el código. Ejemplo: `/review` encuentra dos observaciones en `TournamentRequest`; el agente las muestra y nosotros decidimos cuáles se corrigen.
 - Si le falta una definición, pregunta y propone una opción concreta, y espera nuestra respuesta. Ejemplo: "¿Les pongo 'Sin marca' a los equipos que ya existen?".
 - Si el pedido va en contra de esta constitución, frena y pregunta. Ejemplo: un pedido para que el controller use el repository directo.
 - Si es un problema técnico, documenta el bloqueo en su respuesta, con qué falló, qué probó y qué necesita. Nunca un workaround. Ejemplo: si Testcontainers no encuentra Docker, documenta el bloqueo y nos pide que levantemos Docker.
