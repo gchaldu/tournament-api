@@ -16,7 +16,6 @@ class LayerArchitectureTests {
     @ArchTest
     static final ArchRule LAYERS_ARE_CLOSED = layeredArchitecture()
             .consideringAllDependencies()
-            .withOptionalLayers(true)
             .layer("Controller").definedBy("..controller..")
             .layer("Service").definedBy("..service..")
             .layer("Repository").definedBy("..repository..")
