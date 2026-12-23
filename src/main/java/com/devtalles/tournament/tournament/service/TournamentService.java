@@ -1,5 +1,6 @@
 package com.devtalles.tournament.tournament.service;
 
+import com.devtalles.tournament.tournament.api.TournamentApi;
 import com.devtalles.tournament.tournament.dto.TournamentRequest;
 import com.devtalles.tournament.tournament.dto.TournamentResponse;
 import com.devtalles.tournament.tournament.exception.TournamentNotFoundException;
@@ -12,7 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 @Service
-public class TournamentService {
+public class TournamentService implements TournamentApi {
 
 	private final TournamentRepository tournamentRepository;
 	private final TournamentMapper tournamentMapper;
@@ -40,5 +41,13 @@ public class TournamentService {
 		return tournamentRepository.findById(id)
 			.map(tournamentMapper::toResponse)
 			.orElseThrow(() -> new TournamentNotFoundException(id));
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public void validateTournamentExists(Long id) {
+		if (!tournamentRepository.existsById(id)) {
+			throw new TournamentNotFoundException(id);
+		}
 	}
 }
