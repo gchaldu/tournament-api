@@ -1,5 +1,6 @@
 package com.devtalles.tournament.match.mapper;
 
+import com.devtalles.tournament.match.api.MatchSummary;
 import com.devtalles.tournament.match.dto.MatchRequest;
 import com.devtalles.tournament.match.dto.MatchResponse;
 import com.devtalles.tournament.match.model.Match;
@@ -28,6 +29,15 @@ public class MatchMapper {
 			match.getHomeGoals(),
 			match.getAwayGoals(),
 			match.getDate()
+		);
+	}
+
+	public MatchSummary toSummary(Match match) {
+		return new MatchSummary(
+			match.getHomeTeamId(),
+			match.getAwayTeamId(),
+			match.getHomeGoals(),
+			match.getAwayGoals()
 		);
 	}
 }

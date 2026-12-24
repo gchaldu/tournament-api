@@ -1,5 +1,7 @@
 package com.devtalles.tournament.match.service;
 
+import com.devtalles.tournament.match.api.MatchApi;
+import com.devtalles.tournament.match.api.MatchSummary;
 import com.devtalles.tournament.match.dto.MatchRequest;
 import com.devtalles.tournament.match.dto.MatchResponse;
 import com.devtalles.tournament.match.exception.MatchAlreadyRegisteredException;
@@ -14,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 @Service
-public class MatchService {
+public class MatchService implements MatchApi {
 
 	private final MatchRepository matchRepository;
 	private final MatchMapper matchMapper;
@@ -48,6 +50,14 @@ public class MatchService {
 		tournamentApi.validateTournamentExists(tournamentId);
 		return matchRepository.findAllByTournamentIdOrderByDateAscIdAsc(tournamentId).stream()
 			.map(matchMapper::toResponse)
+			.toList();
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public List<MatchSummary> listMatchSummaries(Long tournamentId) {
+		return matchRepository.findAllByTournamentIdOrderByDateAscIdAsc(tournamentId).stream()
+			.map(matchMapper::toSummary)
 			.toList();
 	}
 

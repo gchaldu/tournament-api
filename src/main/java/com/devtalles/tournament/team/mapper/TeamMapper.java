@@ -1,5 +1,6 @@
 package com.devtalles.tournament.team.mapper;
 
+import com.devtalles.tournament.team.api.TeamSummary;
 import com.devtalles.tournament.team.dto.TeamRequest;
 import com.devtalles.tournament.team.dto.TeamResponse;
 import com.devtalles.tournament.team.model.Team;
@@ -21,5 +22,9 @@ public class TeamMapper {
 			team.getName(),
 			team.getTournamentId()
 		);
+	}
+
+	public TeamSummary toSummary(Team team) {
+		return new TeamSummary(team.getId(), team.getName());
 	}
 }
