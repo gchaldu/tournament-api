@@ -40,6 +40,7 @@ export default Plugin.define({
     const { signal } = controller
 
     await ctx.tool.hook("execute.after", (event) => {
+      if (event.agent !== "build") return
       const { path } = event.input as { path?: string }
       if (path?.endsWith(".md")) return
       if (event.status === "completed" && FILE_TOOLS.has(event.tool)) {
