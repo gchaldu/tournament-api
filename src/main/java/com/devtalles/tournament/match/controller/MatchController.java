@@ -7,6 +7,7 @@ import com.devtalles.tournament.match.service.MatchService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -44,6 +45,15 @@ public class MatchController {
 	) {
 		MatchResponse response = matchService.correctMatchResult(tournamentId, matchId, request);
 		return ResponseEntity.ok(response);
+	}
+
+	@DeleteMapping("/{matchId}")
+	public ResponseEntity<Void> deleteMatch(
+		@PathVariable Long tournamentId,
+		@PathVariable Long matchId
+	) {
+		matchService.deleteMatch(tournamentId, matchId);
+		return ResponseEntity.noContent().build();
 	}
 
 	@GetMapping
