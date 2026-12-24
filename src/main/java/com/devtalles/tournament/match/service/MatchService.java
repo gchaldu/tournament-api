@@ -68,6 +68,15 @@ public class MatchService implements MatchApi {
 			.toList();
 	}
 
+	@Transactional(readOnly = true)
+	public List<MatchResponse> listTeamMatches(Long tournamentId, Long teamId) {
+		tournamentApi.validateTournamentExists(tournamentId);
+		teamApi.validateTeamExistsInTournament(teamId, tournamentId);
+		return matchRepository.findAllByTournamentIdAndTeamIdOrderByDateAscIdAsc(tournamentId, teamId).stream()
+			.map(matchMapper::toResponse)
+			.toList();
+	}
+
 	@Override
 	@Transactional(readOnly = true)
 	public List<MatchSummary> listMatchSummaries(Long tournamentId) {
