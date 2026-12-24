@@ -26,6 +26,7 @@ import java.time.LocalDate;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -205,6 +206,56 @@ class PlayerScenarioTests {
 	}
 
 	@Test
+	@DisplayName("E10: Listar los jugadores de un equipo ordenados por número de camiseta responde 200")
+	void listingPlayersByTeamReturns200OrderedByShirtNumberAndFilteredByTeam() throws Exception {
+		Long tournamentId = createTournament("Copa Apertura");
+		Long teamAId = createTeam(tournamentId, "Equipo A");
+		Long teamBId = createTeam(tournamentId, "Equipo B");
+		registerPlayer(tournamentId, teamAId, playerJson("Ana", 11))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.id").value(1));
+		registerPlayer(tournamentId, teamAId, playerJson("Beto", 2))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.id").value(2));
+		registerPlayer(tournamentId, teamAId, playerJson("Carla", 9))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.id").value(3));
+		registerPlayer(tournamentId, teamBId, playerJson("Diego", 5))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.id").value(4));
+
+		listPlayers(tournamentId, teamAId)
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$").isArray())
+			.andExpect(jsonPath("$.length()").value(3))
+			.andExpect(jsonPath("$[0].id").value(2))
+			.andExpect(jsonPath("$[0].name").value("Beto"))
+			.andExpect(jsonPath("$[0].shirtNumber").value(2))
+			.andExpect(jsonPath("$[0].teamId").value(1))
+			.andExpect(jsonPath("$[1].id").value(3))
+			.andExpect(jsonPath("$[1].name").value("Carla"))
+			.andExpect(jsonPath("$[1].shirtNumber").value(9))
+			.andExpect(jsonPath("$[1].teamId").value(1))
+			.andExpect(jsonPath("$[2].id").value(1))
+			.andExpect(jsonPath("$[2].name").value("Ana"))
+			.andExpect(jsonPath("$[2].shirtNumber").value(11))
+			.andExpect(jsonPath("$[2].teamId").value(1))
+			.andExpect(jsonPath("$[?(@.id == 4)]").isEmpty());
+	}
+
+	@Test
+	@DisplayName("E11: Listar los jugadores de un equipo sin registros responde 200 con una lista vacía")
+	void listingPlayersOfTeamWithoutPlayersReturns200AndEmptyList() throws Exception {
+		Long tournamentId = createTournament("Copa Apertura");
+		Long teamId = createTeam(tournamentId, "Equipo A");
+
+		listPlayers(tournamentId, teamId)
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$").isArray())
+			.andExpect(jsonPath("$.length()").value(0));
+	}
+
+	@Test
 	@DisplayName("E12: Rechazar el alta en un torneo inexistente responde 404")
 	void registeringPlayerInNonExistentTournamentReturns404() throws Exception {
 		registerPlayer(99L, 1L, playerJson("Juan Pérez", 10))
@@ -213,6 +264,15 @@ class PlayerScenarioTests {
 			.andExpect(jsonPath("$.detail").value("No existe el torneo con id 99"));
 
 		assertThat(countPlayers()).isZero();
+	}
+
+	@Test
+	@DisplayName("E13: Rechazar el listado de un torneo inexistente responde 404")
+	void listingPlayersInNonExistentTournamentReturns404() throws Exception {
+		listPlayers(99L, 1L)
+			.andExpect(status().isNotFound())
+			.andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+			.andExpect(jsonPath("$.detail").value("No existe el torneo con id 99"));
 	}
 
 	@Test
@@ -245,6 +305,40 @@ class PlayerScenarioTests {
 			));
 
 		assertThat(countPlayers()).isZero();
+	}
+
+	@Test
+	@DisplayName("E16: Rechazar el listado de un equipo inexistente responde 404")
+	void listingPlayersOfNonExistentTeamReturns404() throws Exception {
+		Long tournamentId = createTournament("Copa Apertura");
+
+		listPlayers(tournamentId, 99L)
+			.andExpect(status().isNotFound())
+			.andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+			.andExpect(jsonPath("$.detail").value(
+				"No existe el equipo con id 99 en el torneo con id 1"
+			));
+	}
+
+	@Test
+	@DisplayName("E17: Rechazar el listado de un equipo de otro torneo responde 404")
+	void listingPlayersOfTeamFromAnotherTournamentReturns404() throws Exception {
+		Long firstTournamentId = createTournament("Copa Apertura");
+		Long secondTournamentId = createTournament("Copa Clausura");
+		Long teamAId = createTeam(secondTournamentId, "Equipo A");
+
+		listPlayers(firstTournamentId, teamAId)
+			.andExpect(status().isNotFound())
+			.andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+			.andExpect(jsonPath("$.detail").value(
+				"No existe el equipo con id 1 en el torneo con id 1"
+			));
+	}
+
+	private ResultActions listPlayers(Long tournamentId, Long teamId) throws Exception {
+		return mockMvc.perform(get(
+			TOURNAMENTS_URL + "/" + tournamentId + "/teams/" + teamId + "/players"
+		));
 	}
 
 	private ResultActions registerPlayer(Long tournamentId, Long teamId, String requestBody) throws Exception {
