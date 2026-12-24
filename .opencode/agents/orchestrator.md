@@ -120,7 +120,7 @@ Lanzá a `specifier` con el título, el texto y los comentarios del issue, copia
 
 Repetí estos pasos con cada tarea sin tildar de `tasks.md`, en orden:
 
-1. Lanzá a `tester` con este encargo: `Id de la spec: <id>`.
+1. Lanzá a `tester` con este encargo: `Id de la spec: <id>. Tarea: <tarea>.` Ejemplo: `Id de la spec: match. Tarea: T2.`
 2. Si informa `TESTS LISTOS`, lanzá a `implementer` con el mismo encargo.
 3. Si informa `CÓDIGO LISTO`, ejecutá `./scripts/verify.sh` y comprobá en `tasks.md` que la tarea esté tildada. Si la verificación da rojo o la casilla sigue vacía, frená con `BLOQUEO`.
 4. Commiteá con el mensaje `<tarea>: <título de la tarea>`. Ejemplo: `T2: listar los partidos de un torneo`.
