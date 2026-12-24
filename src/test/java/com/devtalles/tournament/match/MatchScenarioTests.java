@@ -22,6 +22,7 @@ import tools.jackson.databind.ObjectMapper;
 import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -516,6 +517,144 @@ class MatchScenarioTests {
 			.andExpect(jsonPath("$.detail").value("No existe el equipo con id 1 en el torneo con id 1"));
 	}
 
+	@Test
+	@DisplayName("E26: Eliminar un partido registrado responde 204 sin contenido")
+	void deletingRegisteredMatchReturns204WithoutContent() throws Exception {
+		Long tournamentId = createTournament("Copa Apertura");
+		Long homeTeamId = createTeam(tournamentId, "Equipo Rojo");
+		Long awayTeamId = createTeam(tournamentId, "Equipo Azul");
+		registerMatch(tournamentId, new MatchRequest(
+			homeTeamId, awayTeamId, 2, 1, LocalDate.of(2026, 7, 10)
+		))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.id").value(1));
+
+		deleteMatch(tournamentId, 1L)
+			.andExpect(status().isNoContent())
+			.andExpect(content().string(""));
+	}
+
+	@Test
+	@DisplayName("E27: El partido eliminado deja de aparecer en el listado del torneo")
+	void deletingMatchRemovesItFromTournamentMatchList() throws Exception {
+		Long tournamentId = createTournament("Copa Apertura");
+		Long teamAId = createTeam(tournamentId, "A");
+		Long teamBId = createTeam(tournamentId, "B");
+		Long teamCId = createTeam(tournamentId, "C");
+		registerMatch(tournamentId, new MatchRequest(teamAId, teamBId, 2, 1, LocalDate.of(2026, 7, 10)))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.id").value(1));
+		registerMatch(tournamentId, new MatchRequest(teamAId, teamCId, 1, 0, LocalDate.of(2026, 7, 11)))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.id").value(2));
+
+		deleteMatch(tournamentId, 1L)
+			.andExpect(status().isNoContent())
+			.andExpect(content().string(""));
+
+		listMatches(tournamentId)
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$").isArray())
+			.andExpect(jsonPath("$.length()").value(1))
+			.andExpect(jsonPath("$[0].id").value(2))
+			.andExpect(jsonPath("$[0].tournamentId").value(1))
+			.andExpect(jsonPath("$[0].homeTeamId").value(1))
+			.andExpect(jsonPath("$[0].awayTeamId").value(3))
+			.andExpect(jsonPath("$[0].homeGoals").value(1))
+			.andExpect(jsonPath("$[0].awayGoals").value(0))
+			.andExpect(jsonPath("$[0].date").value("2026-07-11"))
+			.andExpect(jsonPath("$[?(@.id == 1)]").isEmpty());
+	}
+
+	@Test
+	@DisplayName("E28: Volver a registrar un partido con los mismos equipos y la misma fecha después de eliminarlo")
+	void registeringSameTeamsAndDateAfterDeletionReturns201WithNewMatch() throws Exception {
+		Long tournamentId = createTournament("Copa Apertura");
+		Long homeTeamId = createTeam(tournamentId, "Equipo Rojo");
+		Long awayTeamId = createTeam(tournamentId, "Equipo Azul");
+		LocalDate matchDate = LocalDate.of(2026, 7, 10);
+		registerMatch(tournamentId, new MatchRequest(homeTeamId, awayTeamId, 2, 1, matchDate))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.id").value(1));
+
+		deleteMatch(tournamentId, 1L)
+			.andExpect(status().isNoContent())
+			.andExpect(content().string(""));
+
+		registerMatch(tournamentId, new MatchRequest(homeTeamId, awayTeamId, 1, 1, matchDate))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.id").value(2))
+			.andExpect(jsonPath("$.tournamentId").value(1))
+			.andExpect(jsonPath("$.homeTeamId").value(1))
+			.andExpect(jsonPath("$.awayTeamId").value(2))
+			.andExpect(jsonPath("$.homeGoals").value(1))
+			.andExpect(jsonPath("$.awayGoals").value(1))
+			.andExpect(jsonPath("$.date").value("2026-07-10"));
+
+		listMatches(tournamentId)
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$").isArray())
+			.andExpect(jsonPath("$.length()").value(1))
+			.andExpect(jsonPath("$[0].id").value(2))
+			.andExpect(jsonPath("$[0].homeGoals").value(1))
+			.andExpect(jsonPath("$[0].awayGoals").value(1));
+	}
+
+	@Test
+	@DisplayName("E30: Rechazar la eliminación en un torneo inexistente responde 404")
+	void deletingMatchInNonExistentTournamentReturns404() throws Exception {
+		deleteMatch(99L, 1L)
+			.andExpect(status().isNotFound())
+			.andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+			.andExpect(jsonPath("$.detail").value("No existe el torneo con id 99"));
+	}
+
+	@Test
+	@DisplayName("E31: Rechazar la eliminación de un partido inexistente responde 404")
+	void deletingNonExistentMatchReturns404() throws Exception {
+		Long tournamentId = createTournament("Copa Apertura");
+
+		deleteMatch(tournamentId, 99L)
+			.andExpect(status().isNotFound())
+			.andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+			.andExpect(jsonPath("$.detail").value(
+				"No existe el partido con id 99 en el torneo con id " + tournamentId
+			));
+	}
+
+	@Test
+	@DisplayName("E32: Rechazar la eliminación de un partido de otro torneo responde 404")
+	void deletingMatchFromAnotherTournamentReturns404AndKeepsMatch() throws Exception {
+		Long firstTournamentId = createTournament("Copa Apertura");
+		Long secondTournamentId = createTournament("Copa Clausura");
+		Long homeTeamId = createTeam(secondTournamentId, "Equipo Rojo");
+		Long awayTeamId = createTeam(secondTournamentId, "Equipo Azul");
+		registerMatch(secondTournamentId, new MatchRequest(
+			homeTeamId, awayTeamId, 2, 1, LocalDate.of(2026, 7, 10)
+		))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.id").value(1));
+
+		deleteMatch(firstTournamentId, 1L)
+			.andExpect(status().isNotFound())
+			.andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+			.andExpect(jsonPath("$.detail").value(
+				"No existe el partido con id 1 en el torneo con id " + firstTournamentId
+			));
+
+		listMatches(secondTournamentId)
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$").isArray())
+			.andExpect(jsonPath("$.length()").value(1))
+			.andExpect(jsonPath("$[0].id").value(1))
+			.andExpect(jsonPath("$[0].tournamentId").value(secondTournamentId.intValue()))
+			.andExpect(jsonPath("$[0].homeTeamId").value(homeTeamId.intValue()))
+			.andExpect(jsonPath("$[0].awayTeamId").value(awayTeamId.intValue()))
+			.andExpect(jsonPath("$[0].homeGoals").value(2))
+			.andExpect(jsonPath("$[0].awayGoals").value(1))
+			.andExpect(jsonPath("$[0].date").value("2026-07-10"));
+	}
+
 	private ResultActions listMatches(Long tournamentId) throws Exception {
 		return mockMvc.perform(get(TOURNAMENTS_URL + "/" + tournamentId + "/matches"));
 	}
@@ -530,6 +669,10 @@ class MatchScenarioTests {
 		return mockMvc.perform(patch(TOURNAMENTS_URL + "/" + tournamentId + "/matches/" + matchId)
 			.contentType(MediaType.APPLICATION_JSON)
 			.content(requestBody));
+	}
+
+	private ResultActions deleteMatch(Long tournamentId, Long matchId) throws Exception {
+		return mockMvc.perform(delete(TOURNAMENTS_URL + "/" + tournamentId + "/matches/" + matchId));
 	}
 
 	private void expectOnlyListedMatchResult(

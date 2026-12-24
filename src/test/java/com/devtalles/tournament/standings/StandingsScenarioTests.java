@@ -20,6 +20,7 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.time.LocalDate;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -238,6 +239,41 @@ class StandingsScenarioTests {
 
 		expectStandingRow(response, 0, teamAId, "A", 2, 1, 1, 0, 3, 2, 1, 4);
 		expectStandingRow(response, 1, teamBId, "B", 1, 0, 1, 0, 1, 1, 0, 1);
+		expectStandingRow(response, 2, teamCId, "C", 1, 0, 0, 1, 1, 2, -1, 0);
+	}
+
+	@Test
+	@DisplayName("E29: La tabla de posiciones deja de contar el partido eliminado")
+	void deletingMatchReturns204AndRecalculatesStandingsWithoutIt() throws Exception {
+		Long tournamentId = createTournament("Copa Apertura");
+		Long teamAId = createTeam(tournamentId, "A");
+		Long teamBId = createTeam(tournamentId, "B");
+		Long teamCId = createTeam(tournamentId, "C");
+		registerMatch(tournamentId, new MatchRequest(teamAId, teamBId, 1, 0, MATCH_DATE))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.id").value(1));
+		registerMatch(tournamentId, new MatchRequest(teamAId, teamCId, 2, 1, MATCH_DATE))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.id").value(2));
+
+		mockMvc.perform(get(TOURNAMENTS_URL + "/" + tournamentId + "/standings"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$[0].teamId").value(teamAId.intValue()))
+			.andExpect(jsonPath("$[0].matchesPlayed").value(2))
+			.andExpect(jsonPath("$[0].wins").value(2))
+			.andExpect(jsonPath("$[0].points").value(6));
+
+		mockMvc.perform(delete(TOURNAMENTS_URL + "/" + tournamentId + "/matches/1"))
+			.andExpect(status().isNoContent())
+			.andExpect(content().string(""));
+
+		ResultActions response = mockMvc.perform(get(TOURNAMENTS_URL + "/" + tournamentId + "/standings"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$").isArray())
+			.andExpect(jsonPath("$.length()").value(3));
+
+		expectStandingRow(response, 0, teamAId, "A", 1, 1, 0, 0, 2, 1, 1, 3);
+		expectStandingRow(response, 1, teamBId, "B", 0, 0, 0, 0, 0, 0, 0, 0);
 		expectStandingRow(response, 2, teamCId, "C", 1, 0, 0, 1, 1, 2, -1, 0);
 	}
 

@@ -60,6 +60,14 @@ public class MatchService implements MatchApi {
 		return matchMapper.toResponse(match);
 	}
 
+	@Transactional
+	public void deleteMatch(Long tournamentId, Long matchId) {
+		tournamentApi.validateTournamentExists(tournamentId);
+		Match match = matchRepository.findByIdAndTournamentId(matchId, tournamentId)
+			.orElseThrow(() -> new MatchNotFoundException(matchId, tournamentId));
+		matchRepository.delete(match);
+	}
+
 	@Transactional(readOnly = true)
 	public List<MatchResponse> listMatches(Long tournamentId) {
 		tournamentApi.validateTournamentExists(tournamentId);
