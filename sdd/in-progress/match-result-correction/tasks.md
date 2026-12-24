@@ -7,7 +7,7 @@ status: approved
 
 ## Tareas
 
-### [ ] T1: Implementar la corrección de goles con validación por campo, alcance por torneo y conservación del último resultado.
+### [x] T1: Implementar la corrección de goles con validación por campo, alcance por torneo y conservación del último resultado.
 - Cubre: E11, E12, E13, E14, E15, E16, E17, E18
 - Tests: E11, E12, E13, E14, E15, E16, E17 y E18 en MatchScenarioTests
 - Skills: clean-code, dto-mapping, error-handling, solid, testing

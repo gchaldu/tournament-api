@@ -4,7 +4,9 @@ import com.devtalles.tournament.match.api.MatchApi;
 import com.devtalles.tournament.match.api.MatchSummary;
 import com.devtalles.tournament.match.dto.MatchRequest;
 import com.devtalles.tournament.match.dto.MatchResponse;
+import com.devtalles.tournament.match.dto.MatchResultCorrectionRequest;
 import com.devtalles.tournament.match.exception.MatchAlreadyRegisteredException;
+import com.devtalles.tournament.match.exception.MatchNotFoundException;
 import com.devtalles.tournament.match.mapper.MatchMapper;
 import com.devtalles.tournament.match.model.Match;
 import com.devtalles.tournament.match.repository.MatchRepository;
@@ -43,6 +45,19 @@ public class MatchService implements MatchApi {
 		Match match = matchMapper.toEntity(request, tournamentId);
 		validateMatchIsNotRegistered(match);
 		return matchMapper.toResponse(matchRepository.save(match));
+	}
+
+	@Transactional
+	public MatchResponse correctMatchResult(
+		Long tournamentId,
+		Long matchId,
+		MatchResultCorrectionRequest request
+	) {
+		tournamentApi.validateTournamentExists(tournamentId);
+		Match match = matchRepository.findByIdAndTournamentId(matchId, tournamentId)
+			.orElseThrow(() -> new MatchNotFoundException(matchId, tournamentId));
+		matchMapper.updateResult(match, request);
+		return matchMapper.toResponse(match);
 	}
 
 	@Transactional(readOnly = true)

@@ -3,6 +3,7 @@ package com.devtalles.tournament.match.mapper;
 import com.devtalles.tournament.match.api.MatchSummary;
 import com.devtalles.tournament.match.dto.MatchRequest;
 import com.devtalles.tournament.match.dto.MatchResponse;
+import com.devtalles.tournament.match.dto.MatchResultCorrectionRequest;
 import com.devtalles.tournament.match.model.Match;
 import org.springframework.stereotype.Component;
 
@@ -18,6 +19,11 @@ public class MatchMapper {
 		match.setAwayGoals(request.awayGoals());
 		match.setDate(request.date());
 		return match;
+	}
+
+	public void updateResult(Match match, MatchResultCorrectionRequest request) {
+		match.setHomeGoals(request.homeGoals().intValue());
+		match.setAwayGoals(request.awayGoals().intValue());
 	}
 
 	public MatchResponse toResponse(Match match) {

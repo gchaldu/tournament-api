@@ -2,11 +2,13 @@ package com.devtalles.tournament.match.controller;
 
 import com.devtalles.tournament.match.dto.MatchRequest;
 import com.devtalles.tournament.match.dto.MatchResponse;
+import com.devtalles.tournament.match.dto.MatchResultCorrectionRequest;
 import com.devtalles.tournament.match.service.MatchService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -32,6 +34,16 @@ public class MatchController {
 	) {
 		MatchResponse response = matchService.createMatch(tournamentId, request);
 		return ResponseEntity.status(HttpStatus.CREATED).body(response);
+	}
+
+	@PatchMapping("/{matchId}")
+	public ResponseEntity<MatchResponse> correctMatchResult(
+		@PathVariable Long tournamentId,
+		@PathVariable Long matchId,
+		@Valid @RequestBody MatchResultCorrectionRequest request
+	) {
+		MatchResponse response = matchService.correctMatchResult(tournamentId, matchId, request);
+		return ResponseEntity.ok(response);
 	}
 
 	@GetMapping
