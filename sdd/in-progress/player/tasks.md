@@ -7,7 +7,7 @@ status: approved
 
 ## Tareas
 
-### [ ] T1: Crear la persistencia y registrar jugadores en un equipo con validaciones.
+### [x] T1: Crear la persistencia y registrar jugadores en un equipo con validaciones.
 - Cubre: E1, E2, E3, E4, E5, E6, E7, E8, E9, E12, E14, E15
 - Tests: E1, E2, E3, E4, E5, E6, E7, E8, E9, E12, E14 y E15 en PlayerScenarioTests
 - Skills: clean-code, dto-mapping, error-handling, solid, testing
