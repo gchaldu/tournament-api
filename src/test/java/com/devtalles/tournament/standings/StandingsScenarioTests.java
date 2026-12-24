@@ -21,6 +21,7 @@ import tools.jackson.databind.ObjectMapper;
 import java.time.LocalDate;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -201,6 +202,43 @@ class StandingsScenarioTests {
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$").isArray())
 			.andExpect(jsonPath("$.length()").value(0));
+	}
+
+	@Test
+	@DisplayName("E19: Recalcular los puntos con el resultado corregido")
+	void correctingMatchResultReturns200AndRecalculatesStandings() throws Exception {
+		Long tournamentId = createTournament("Copa Apertura");
+		Long teamAId = createTeam(tournamentId, "A");
+		Long teamBId = createTeam(tournamentId, "B");
+		Long teamCId = createTeam(tournamentId, "C");
+		registerMatch(tournamentId, new MatchRequest(teamAId, teamBId, 1, 0, MATCH_DATE))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.id").value(1));
+		registerMatch(tournamentId, new MatchRequest(teamAId, teamCId, 2, 1, MATCH_DATE))
+			.andExpect(status().isCreated());
+
+		mockMvc.perform(get(TOURNAMENTS_URL + "/" + tournamentId + "/standings"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$[0].teamId").value(teamAId.intValue()))
+			.andExpect(jsonPath("$[0].matchesPlayed").value(2))
+			.andExpect(jsonPath("$[0].wins").value(2))
+			.andExpect(jsonPath("$[0].points").value(6));
+
+		mockMvc.perform(patch(TOURNAMENTS_URL + "/" + tournamentId + "/matches/1")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{\"homeGoals\": 1, \"awayGoals\": 1}"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.homeGoals").value(1))
+			.andExpect(jsonPath("$.awayGoals").value(1));
+
+		ResultActions response = mockMvc.perform(get(TOURNAMENTS_URL + "/" + tournamentId + "/standings"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$").isArray())
+			.andExpect(jsonPath("$.length()").value(3));
+
+		expectStandingRow(response, 0, teamAId, "A", 2, 1, 1, 0, 3, 2, 1, 4);
+		expectStandingRow(response, 1, teamBId, "B", 1, 0, 1, 0, 1, 1, 0, 1);
+		expectStandingRow(response, 2, teamCId, "C", 1, 0, 0, 1, 1, 2, -1, 0);
 	}
 
 	private static void expectStandingRow(

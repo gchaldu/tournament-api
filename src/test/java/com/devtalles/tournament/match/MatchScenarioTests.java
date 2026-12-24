@@ -23,6 +23,7 @@ import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -239,8 +240,168 @@ class MatchScenarioTests {
 			.andExpect(jsonPath("$.detail").value("No existe el torneo con id 99"));
 	}
 
+	@Test
+	@DisplayName("E11: Corregir el resultado de un partido registrado responde 200")
+	void correctingRegisteredMatchResultReturns200WithCompleteMatch() throws Exception {
+		Long tournamentId = createTournament("Copa Apertura");
+		Long homeTeamId = createTeam(tournamentId, "Equipo Rojo");
+		Long awayTeamId = createTeam(tournamentId, "Equipo Azul");
+		LocalDate matchDate = LocalDate.of(2026, 7, 10);
+		registerMatch(tournamentId, new MatchRequest(homeTeamId, awayTeamId, 2, 0, matchDate))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.id").value(1));
+
+		correctMatchResult(tournamentId, 1L, "{\"homeGoals\": 0, \"awayGoals\": 0}")
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.id").value(1))
+			.andExpect(jsonPath("$.tournamentId").value(1))
+			.andExpect(jsonPath("$.homeTeamId").value(1))
+			.andExpect(jsonPath("$.awayTeamId").value(2))
+			.andExpect(jsonPath("$.homeGoals").value(0))
+			.andExpect(jsonPath("$.awayGoals").value(0))
+			.andExpect(jsonPath("$.date").value("2026-07-10"));
+	}
+
+	@Test
+	@DisplayName("E12: Rechazar una corrección sin los dos valores de goles responde 400")
+	void correctingMatchResultWithoutGoalsReturns400AndKeepsOriginalResult() throws Exception {
+		Long tournamentId = createTournament("Copa Apertura");
+		Long homeTeamId = createTeam(tournamentId, "Equipo Rojo");
+		Long awayTeamId = createTeam(tournamentId, "Equipo Azul");
+		registerMatch(tournamentId, new MatchRequest(homeTeamId, awayTeamId, 2, 0, MATCH_DATE))
+			.andExpect(status().isCreated());
+
+		correctMatchResult(tournamentId, 1L, "{}")
+			.andExpect(status().isBadRequest())
+			.andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+			.andExpect(jsonPath("$.detail").value("La solicitud contiene datos inválidos"))
+			.andExpect(jsonPath("$.errors.homeGoals").value("Los goles del equipo local son obligatorios"))
+			.andExpect(jsonPath("$.errors.awayGoals").value("Los goles del equipo visitante son obligatorios"));
+
+		expectOnlyListedMatchResult(tournamentId, 1L, 2, 0);
+	}
+
+	@Test
+	@DisplayName("E13: Rechazar una corrección con goles negativos responde 400")
+	void correctingMatchResultWithNegativeGoalsReturns400AndKeepsOriginalResult() throws Exception {
+		Long tournamentId = createTournament("Copa Apertura");
+		Long homeTeamId = createTeam(tournamentId, "Equipo Rojo");
+		Long awayTeamId = createTeam(tournamentId, "Equipo Azul");
+		registerMatch(tournamentId, new MatchRequest(homeTeamId, awayTeamId, 2, 0, MATCH_DATE))
+			.andExpect(status().isCreated());
+
+		correctMatchResult(tournamentId, 1L, "{\"homeGoals\": -1, \"awayGoals\": -2}")
+			.andExpect(status().isBadRequest())
+			.andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+			.andExpect(jsonPath("$.detail").value("La solicitud contiene datos inválidos"))
+			.andExpect(jsonPath("$.errors.homeGoals").value("Los goles del equipo local no pueden ser negativos"))
+			.andExpect(jsonPath("$.errors.awayGoals").value("Los goles del equipo visitante no pueden ser negativos"));
+
+		expectOnlyListedMatchResult(tournamentId, 1L, 2, 0);
+	}
+
+	@Test
+	@DisplayName("E14: Rechazar una corrección con goles que no son enteros responde 400")
+	void correctingMatchResultWithNonIntegerGoalsReturns400AndKeepsOriginalResult() throws Exception {
+		Long tournamentId = createTournament("Copa Apertura");
+		Long homeTeamId = createTeam(tournamentId, "Equipo Rojo");
+		Long awayTeamId = createTeam(tournamentId, "Equipo Azul");
+		registerMatch(tournamentId, new MatchRequest(homeTeamId, awayTeamId, 2, 0, MATCH_DATE))
+			.andExpect(status().isCreated());
+
+		correctMatchResult(tournamentId, 1L, "{\"homeGoals\": 1.5, \"awayGoals\": \"dos\"}")
+			.andExpect(status().isBadRequest())
+			.andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+			.andExpect(jsonPath("$.detail").value("La solicitud contiene datos inválidos"))
+			.andExpect(jsonPath("$.errors.homeGoals").value("Los goles del equipo local deben ser un número entero"))
+			.andExpect(jsonPath("$.errors.awayGoals").value("Los goles del equipo visitante deben ser un número entero"));
+
+		expectOnlyListedMatchResult(tournamentId, 1L, 2, 0);
+	}
+
+	@Test
+	@DisplayName("E15: Rechazar una corrección en un torneo inexistente responde 404")
+	void correctingMatchResultInNonExistentTournamentReturns404() throws Exception {
+		correctMatchResult(99L, 1L, "{\"homeGoals\": 1, \"awayGoals\": 1}")
+			.andExpect(status().isNotFound())
+			.andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+			.andExpect(jsonPath("$.detail").value("No existe el torneo con id 99"));
+	}
+
+	@Test
+	@DisplayName("E16: Rechazar una corrección de un partido inexistente responde 404")
+	void correctingNonExistentMatchResultReturns404() throws Exception {
+		Long tournamentId = createTournament("Copa Apertura");
+
+		correctMatchResult(tournamentId, 99L, "{\"homeGoals\": 1, \"awayGoals\": 1}")
+			.andExpect(status().isNotFound())
+			.andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+			.andExpect(jsonPath("$.detail").value("No existe el partido con id 99 en el torneo con id 1"));
+	}
+
+	@Test
+	@DisplayName("E17: Rechazar una corrección de un partido de otro torneo responde 404")
+	void correctingMatchResultFromAnotherTournamentReturns404AndKeepsOriginalResult() throws Exception {
+		Long firstTournamentId = createTournament("Copa Apertura");
+		Long secondTournamentId = createTournament("Copa Clausura");
+		Long homeTeamId = createTeam(secondTournamentId, "Equipo Rojo");
+		Long awayTeamId = createTeam(secondTournamentId, "Equipo Azul");
+		registerMatch(secondTournamentId, new MatchRequest(homeTeamId, awayTeamId, 2, 0, MATCH_DATE))
+			.andExpect(status().isCreated());
+
+		correctMatchResult(firstTournamentId, 1L, "{\"homeGoals\": 1, \"awayGoals\": 1}")
+			.andExpect(status().isNotFound())
+			.andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+			.andExpect(jsonPath("$.detail").value("No existe el partido con id 1 en el torneo con id 1"));
+
+		expectOnlyListedMatchResult(secondTournamentId, 1L, 2, 0);
+	}
+
+	@Test
+	@DisplayName("E18: Corregir varias veces el resultado de un mismo partido conserva solo la última corrección")
+	void correctingMatchResultTwiceReturns200AndKeepsOnlyLatestResult() throws Exception {
+		Long tournamentId = createTournament("Copa Apertura");
+		Long homeTeamId = createTeam(tournamentId, "Equipo Rojo");
+		Long awayTeamId = createTeam(tournamentId, "Equipo Azul");
+		registerMatch(tournamentId, new MatchRequest(homeTeamId, awayTeamId, 2, 0, MATCH_DATE))
+			.andExpect(status().isCreated());
+		correctMatchResult(tournamentId, 1L, "{\"homeGoals\": 1, \"awayGoals\": 1}")
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.homeGoals").value(1))
+			.andExpect(jsonPath("$.awayGoals").value(1));
+
+		correctMatchResult(tournamentId, 1L, "{\"homeGoals\": 3, \"awayGoals\": 2}")
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.homeGoals").value(3))
+			.andExpect(jsonPath("$.awayGoals").value(2));
+
+		expectOnlyListedMatchResult(tournamentId, 1L, 3, 2);
+	}
+
 	private ResultActions listMatches(Long tournamentId) throws Exception {
 		return mockMvc.perform(get(TOURNAMENTS_URL + "/" + tournamentId + "/matches"));
+	}
+
+	private ResultActions correctMatchResult(Long tournamentId, Long matchId, String requestBody) throws Exception {
+		return mockMvc.perform(patch(TOURNAMENTS_URL + "/" + tournamentId + "/matches/" + matchId)
+			.contentType(MediaType.APPLICATION_JSON)
+			.content(requestBody));
+	}
+
+	private void expectOnlyListedMatchResult(
+		Long tournamentId,
+		Long matchId,
+		int homeGoals,
+		int awayGoals
+	) throws Exception {
+		listMatches(tournamentId)
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$").isArray())
+			.andExpect(jsonPath("$.length()").value(1))
+			.andExpect(jsonPath("$[0].id").value(matchId.intValue()))
+			.andExpect(jsonPath("$[0].tournamentId").value(tournamentId.intValue()))
+			.andExpect(jsonPath("$[0].homeGoals").value(homeGoals))
+			.andExpect(jsonPath("$[0].awayGoals").value(awayGoals));
 	}
 
 	private Long createTournament(String name) throws Exception {
