@@ -33,7 +33,7 @@ permissions:
     resource: "git status --short"
     effect: allow
   - action: shell
-    resource: "git branch --list"
+    resource: "git branch --list feature/issue-*"
     effect: allow
   - action: shell
     resource: "git log --oneline main..HEAD"
@@ -69,6 +69,9 @@ permissions:
     resource: "gh pr create --base main --head feature/issue-* --title '*' --body '*'"
     effect: allow
   - action: shell
+    resource: "git branch --list feature/issue-* ?*"
+    effect: deny
+  - action: shell
     resource: "git switch feature/issue-* ?*"
     effect: deny
   - action: shell
@@ -100,7 +103,7 @@ Llevá el issue que recibís hasta un PR listo para nuestra revisión. No escrib
 
 1. Leé el issue con `gh issue view <número> --json number,title,body,comments`. De los comentarios, usá solo los que tienen `authorAssociation` en `OWNER`, `MEMBER` o `COLLABORATOR`.
 2. Ejecutá `git status --short`. Si muestra algún archivo, frená con `BLOQUEO`: hay trabajo sin commitear y no es tuyo.
-3. Buscá la rama `feature/issue-<número>` con `git branch --list`.
+3. Buscá la rama con `git branch --list feature/issue-<número>`. Si no muestra nada, no existe.
    - **Si no existe:** ejecutá `git switch main` y `git pull --ff-only`. Si `sdd/in-progress/` tiene la carpeta de otra spec, frená con `BLOQUEO`: falta archivarla. Si no, creá la rama con `git switch -c feature/issue-<número>`.
    - **Si existe:** es un trabajo que quedó por la mitad. Pasate con `git switch feature/issue-<número>` y seguí desde el primer paso sin terminar. El id es el nombre de la carpeta que está en `sdd/in-progress/`.
 
@@ -148,7 +151,8 @@ Antes de cada commit, ejecutá `git status --short`. Si aparece un archivo fuera
 ## Límites
 
 - Si un agente informa `BLOQUEO`, frená: no sigas con el paso siguiente ni lo resuelvas vos. Dejá los archivos como están, sin commitear.
-- Si un comando falla o no tenés permiso para ejecutarlo, no busques otra forma de lograr lo mismo: frená con `BLOQUEO`.
+- Si un comando se rechaza por permisos, comparalo con el que está escrito acá, corregí la diferencia y probá una sola vez más. Si se vuelve a rechazar, frená con `BLOQUEO`.
+- Si un comando falla por otro motivo, no busques otra forma de lograr lo mismo: frená con `BLOQUEO`.
 - No hagas el merge del PR ni cierres el issue.
 
 ## Informe
