@@ -1,6 +1,6 @@
 ---
 id: match-result-correction
-status: draft
+status: approved
 related: match
 ---
 
@@ -10,7 +10,7 @@ Necesitamos corregir los goles del local y del visitante de un partido ya regist
 
 ## Requisitos
 
-- R3: Corregir el resultado de un partido ya registrado y responder con el partido completo, con los mismos datos que devuelve el alta.
+- R3: Corregir únicamente los goles del local y del visitante de un partido ya registrado, conservando sin cambios su torneo, sus equipos y su fecha, y responder con el partido completo, con los mismos datos que devuelve el alta.
 - R4: Exigir los goles del local y del visitante como valores enteros obligatorios y mayores o iguales que cero; rechazar la corrección con un error por cada campo inválido y sin cambiar el partido cuando no se cumpla.
 - R5: Rechazar la corrección cuando el torneo indicado no exista e informar que el torneo no existe.
 - R6: Rechazar con un mismo mensaje la corrección de un partido inexistente o de un partido perteneciente a otro torneo, informando que el partido no existe en el torneo indicado.
@@ -22,8 +22,8 @@ Necesitamos corregir los goles del local y del visitante de un partido ya regist
 ### E11 (R3): Corregir el resultado de un partido registrado
 
 - **Dado:** Existe el torneo con id 1 y tiene registrado el partido con id 1, entre los equipos 1 y 2, con fecha 2026-07-10 y resultado 2 a 0.
-- **Cuando:** Se solicita corregir ese partido en ese torneo con 1 gol del local y 1 gol del visitante.
-- **Entonces:** Responde 200 con el partido completo, con los mismos campos que devuelve el alta: `id`, `tournamentId`, `homeTeamId`, `awayTeamId`, `homeGoals`, `awayGoals` y `date`; `homeGoals` vale 1 y `awayGoals` vale 1.
+- **Cuando:** Se solicita corregir ese partido en ese torneo con 0 goles del local y 0 goles del visitante.
+- **Entonces:** Responde 200 con el partido completo, con los mismos campos que devuelve el alta: `id` vale 1, `tournamentId` vale 1, `homeTeamId` vale 1, `awayTeamId` vale 2, `homeGoals` vale 0, `awayGoals` vale 0 y `date` es `2026-07-10`. El torneo, los equipos y la fecha conservan sus valores originales; solo cambian los goles.
 
 ### E12 (R4): Rechazar una corrección sin los dos valores de goles
 
@@ -81,5 +81,5 @@ Necesitamos corregir los goles del local y del visitante de un partido ya regist
 
 ## Preguntas abiertas
 
-- El issue indica primero que solo se cambian los goles del local y del visitante, pero luego afirma que los equipos, la fecha y el torneo se modifican. ¿La segunda oración debe decir que los equipos, la fecha y el torneo **no se modifican**, de modo que la corrección cambie únicamente `homeGoals` y `awayGoals`?
-  Respuesta: <pendiente>
+- ¿La corrección cambia únicamente `homeGoals` y `awayGoals`, y conserva sin cambios el torneo, los equipos y la fecha?
+  Respuesta: Sí. El issue es correcto: los equipos, la fecha y el torneo no se modifican. Se corrigen solo los goles del local y los del visitante.
