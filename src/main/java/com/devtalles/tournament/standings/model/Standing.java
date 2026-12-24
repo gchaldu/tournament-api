@@ -51,6 +51,19 @@ public class Standing {
 		return goalsAgainst;
 	}
 
+	public void recordMatch(int goalsFor, int goalsAgainst) {
+		matchesPlayed++;
+		this.goalsFor += goalsFor;
+		this.goalsAgainst += goalsAgainst;
+		if (goalsFor > goalsAgainst) {
+			wins++;
+		} else if (goalsFor == goalsAgainst) {
+			draws++;
+		} else {
+			losses++;
+		}
+	}
+
 	public int getGoalDifference() {
 		return goalsFor - goalsAgainst;
 	}
