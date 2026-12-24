@@ -12,7 +12,7 @@ status: approved
 - Tests: E11, E12, E13, E14, E15, E16, E17 y E18 en MatchScenarioTests
 - Skills: clean-code, dto-mapping, error-handling, solid, testing
 
-### [ ] T2: Verificar que la tabla de posiciones se recalcula con el resultado corregido.
+### [x] T2: Verificar que la tabla de posiciones se recalcula con el resultado corregido.
 - Cubre: E19
 - Tests: E19 en StandingsScenarioTests
 - Skills: clean-code, testing
