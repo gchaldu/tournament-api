@@ -23,6 +23,9 @@ permissions:
   - action: edit
     resource: "src/test/java/com/devtalles/tournament/architecture/*"
     effect: deny
+  - action: edit
+    resource: "src/test/resources/db/clean.sql"
+    effect: deny
   - action: shell
     resource: "./mvnw test -Dtest=*ScenarioTests,TestingArchitectureTests"
     effect: allow
@@ -47,6 +50,7 @@ Escribí los tests de la tarea que recibís, que está en `sdd/in-progress/<id>/
 - El test tiene que compilar sin el código nuevo: usá solo clases que ya existen. Lo que todavía no existe se pide por su ruta y se comprueba con `jsonPath`.
 - Si el escenario espera un error, comprobá también el mensaje del `ProblemDetail`. Una ruta que no existe ya responde 404, así que el status solo no prueba nada.
 - No cambies ni borres los tests que ya existen.
+- No cambies `clean.sql`, aunque la tarea cree una tabla. La tabla todavía no existe y todos los tests fallarían: la suma `implementer` junto con la migración.
 
 ## Comprobar que fallan
 

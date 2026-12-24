@@ -21,6 +21,9 @@ permissions:
     resource: "src/main/*"
     effect: allow
   - action: edit
+    resource: "src/test/resources/db/clean.sql"
+    effect: allow
+  - action: edit
     resource: "sdd/in-progress/*/tasks.md"
     effect: allow
   - action: edit
@@ -50,6 +53,7 @@ Escribí el código de la tarea que recibís, que está en `sdd/in-progress/<id>
 
 - Escribí el código que describe el design, solo lo que necesita esta tarea. Si el design describe algo que cubre una tarea siguiente, dejalo para esa tarea.
 - Si los tests de la tarea ya dan verde y el código cumple la spec, no escribas nada en `src/main/`: verificá, tildá la tarea y explicalo en el informe.
+- Si la tarea crea una tabla, sumala a `src/test/resources/db/clean.sql`, que vacía la base antes de cada test. Es el único archivo de `src/test/` que podés cambiar.
 - El código cumple las reglas de la spec, no solo los datos de los tests. Nunca escribas un resultado fijo para que un test dé verde.
 
 ## Verificar
