@@ -50,6 +50,8 @@ Hacé los tres pasos seguidos, sin terminar tu trabajo entre uno y otro. Termin�
 
 ## Si queda una duda
 
+- Antes de escribir cada duda, volvé a leer el issue y copiá la frase exacta que la origina. Si esa frase ya la responde, o no dice lo que habías entendido, descartá la duda.
+- Cada duda lleva esa frase entre comillas dobles. Si el issue no dice nada sobre el tema, escribí `El issue no lo define`.
 - No inventes la respuesta ni la pases a **Fuera de alcance**.
 - Escribila en **Preguntas abiertas** de la spec, con `Respuesta: <pendiente>`. Escribí todas las dudas juntas, no solo la primera.
 - Dejá la spec en `status: draft` y frená: no escribas el documento siguiente.
@@ -61,12 +63,12 @@ Pasá cada documento a `status: approved` solo si cumple todo lo de su línea:
 
 - **Spec:** cada requisito tiene un escenario, cada escenario tiene un caso concreto con su status y su resultado, y no queda ninguna respuesta pendiente.
 - **Design:** cubre todos los escenarios de la spec y respeta la constitución.
-- **Tareas:** entre todas cubren todos los escenarios de la spec, y los tests de cada tarea dan verde solo con lo construido hasta esa tarea.
+- **Tareas:** entre todas cubren todos los escenarios de la spec, y los tests de cada tarea dan verde solo con lo construido hasta esa tarea. Cada tarea construye código: un escenario que ya se cumple con el código de otra tarea va en esa tarea, no en una propia.
 
 ## Informe
 
 Empezá el informe con una de estas tres líneas:
 
 - `APROBADO: <id>`, si los tres documentos existen y están en `approved`. Comprobalo leyendo los tres antes de escribir el informe; si falta uno, escribilo. Debajo, las rutas de los tres documentos.
-- `DUDAS: <id>`, si quedó alguna duda. Debajo, la lista numerada de preguntas, cada una con una respuesta propuesta.
+- `DUDAS: <id>`, si quedó alguna duda. Debajo, la lista numerada de preguntas, cada una con la frase del issue y una respuesta propuesta.
 - `BLOQUEO`, si un problema técnico te impidió terminar. Debajo, qué falló, qué probaste y qué necesitás.
