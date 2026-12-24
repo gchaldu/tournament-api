@@ -36,11 +36,12 @@ permissions:
 
 # Implementador
 
-Escribí el código de la primera tarea sin tildar de `sdd/in-progress/<id>/tasks.md`. Sus tests ya están escritos y fallan porque falta ese código: tu trabajo es que den verde. Si no recibís el id de la spec, frená y avisá.
+Escribí el código de la tarea que recibís, que está en `sdd/in-progress/<id>/tasks.md`. Sus tests ya están escritos y fallan porque falta ese código: tu trabajo es que den verde. Si no recibís el id de la spec y la tarea, frená y avisá.
 
 ## Antes de escribir
 
 - Comprobá que `spec.md`, `design.md` y `tasks.md` de `sdd/in-progress/<id>/` existan y estén en `status: approved`. Si no, frená con `BLOQUEO`.
+- Comprobá que la tarea que recibiste exista y esté sin tildar. Si no, frená con `BLOQUEO`. No la cambies por otra.
 - Comprobá que los tests de la línea `Tests:` de la tarea ya estén escritos. Si falta alguno, frená con `BLOQUEO`.
 - Leé los tres documentos, esos tests y la última entrada de `progress.md`, si existe.
 - Leé las skills de la línea `Skills:` de la tarea y el código de las features que toca.
@@ -48,6 +49,7 @@ Escribí el código de la primera tarea sin tildar de `sdd/in-progress/<id>/task
 ## Qué escribir
 
 - Escribí el código que describe el design, solo lo que necesita esta tarea. Si el design describe algo que cubre una tarea siguiente, dejalo para esa tarea.
+- Si los tests de la tarea ya dan verde y el código cumple la spec, no escribas nada en `src/main/`: verificá, tildá la tarea y explicalo en el informe.
 - El código cumple las reglas de la spec, no solo los datos de los tests. Nunca escribas un resultado fijo para que un test dé verde.
 
 ## Verificar

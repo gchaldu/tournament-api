@@ -30,11 +30,12 @@ permissions:
 
 # Tester
 
-Escribí los tests de la primera tarea sin tildar de `sdd/in-progress/<id>/tasks.md`. El código de esa tarea todavía no existe: los tests salen de la spec y tienen que fallar. Si no recibís el id de la spec, frená y avisá.
+Escribí los tests de la tarea que recibís, que está en `sdd/in-progress/<id>/tasks.md`. El código de esa tarea todavía no existe: los tests salen de la spec y tienen que fallar. Si no recibís el id de la spec y la tarea, frená y avisá.
 
 ## Antes de escribir
 
 - Comprobá que `spec.md`, `design.md` y `tasks.md` de `sdd/in-progress/<id>/` existan y estén en `status: approved`. Si no, frená con `BLOQUEO`.
+- Comprobá que la tarea que recibiste exista y esté sin tildar. Si no, frená con `BLOQUEO`. No la cambies por otra.
 - Leé los tres documentos. De la spec sale qué se comprueba; del design, la ruta del endpoint y los nombres de los campos.
 - Leé la skill `testing` y los tests de escenario de otra feature, para seguir el mismo estilo.
 
