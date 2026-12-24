@@ -1,6 +1,8 @@
 package com.devtalles.tournament.team.service;
 
 import com.devtalles.tournament.team.api.TeamApi;
+import com.devtalles.tournament.team.api.TeamQueryApi;
+import com.devtalles.tournament.team.api.TeamSummary;
 import com.devtalles.tournament.team.dto.TeamRequest;
 import com.devtalles.tournament.team.dto.TeamResponse;
 import com.devtalles.tournament.team.exception.TeamNameAlreadyExistsException;
@@ -15,7 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 @Service
-public class TeamService implements TeamApi {
+public class TeamService implements TeamApi, TeamQueryApi {
 
 	private final TeamRepository teamRepository;
 	private final TeamMapper teamMapper;
@@ -40,6 +42,14 @@ public class TeamService implements TeamApi {
 		tournamentApi.validateTournamentExists(tournamentId);
 		return teamRepository.findAllByTournamentIdOrderByIdAsc(tournamentId).stream()
 			.map(teamMapper::toResponse)
+			.toList();
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public List<TeamSummary> listTeamSummaries(Long tournamentId) {
+		return teamRepository.findAllByTournamentIdOrderByIdAsc(tournamentId).stream()
+			.map(teamMapper::toSummary)
 			.toList();
 	}
 

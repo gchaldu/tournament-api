@@ -7,7 +7,7 @@ status: approved
 
 ## Tareas
 
-### [ ] T1: Crear la consulta de posiciones con todos los equipos, estadísticas iniciales en cero y validación del torneo.
+### [x] T1: Crear la consulta de posiciones con todos los equipos, estadísticas iniciales en cero y validación del torneo.
 - Cubre: E5, E6, E7
 - Tests: E5, E6 y E7 en StandingsScenarioTests
 - Skills: clean-code, dto-mapping, solid, testing
