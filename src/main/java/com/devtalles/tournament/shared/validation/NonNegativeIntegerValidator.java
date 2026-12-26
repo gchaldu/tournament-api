@@ -19,24 +19,13 @@ public class NonNegativeIntegerValidator implements ConstraintValidator<NonNegat
 
 	@Override
 	public boolean isValid(JsonNode value, ConstraintValidatorContext context) {
-		if (value == null || value.isNull()) {
-			return rejectWithMessage(context, requiredMessage);
-		}
-		if (!value.isIntegralNumber()) {
-			return rejectWithMessage(context, integerMessage);
+		if (!JsonIntegerValidation.validateRequired(value, context, requiredMessage)
+				|| !JsonIntegerValidation.validateInteger(value, context, integerMessage)) {
+			return false;
 		}
 		if (value.bigIntegerValue().signum() < 0) {
-			return rejectWithMessage(context, nonNegativeMessage);
+			return JsonIntegerValidation.rejectWithMessage(context, nonNegativeMessage);
 		}
-		if (!value.canConvertToInt()) {
-			return rejectWithMessage(context, integerMessage);
-		}
-		return true;
-	}
-
-	private boolean rejectWithMessage(ConstraintValidatorContext context, String message) {
-		context.disableDefaultConstraintViolation();
-		context.buildConstraintViolationWithTemplate(message).addConstraintViolation();
-		return false;
+		return JsonIntegerValidation.validateIntConversion(value, context, integerMessage);
 	}
 }

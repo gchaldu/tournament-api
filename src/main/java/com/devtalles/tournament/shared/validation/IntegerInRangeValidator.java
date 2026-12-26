@@ -23,25 +23,17 @@ public class IntegerInRangeValidator implements ConstraintValidator<IntegerInRan
 
 	@Override
 	public boolean isValid(JsonNode value, ConstraintValidatorContext context) {
-		if (value == null || value.isNull()) {
-			return rejectWithMessage(context, requiredMessage);
+		if (!JsonIntegerValidation.validateRequired(value, context, requiredMessage)
+				|| !JsonIntegerValidation.validateInteger(value, context, integerMessage)) {
+			return false;
 		}
-		if (!value.isIntegralNumber()) {
-			return rejectWithMessage(context, integerMessage);
-		}
-		if (!value.canConvertToInt()) {
-			return rejectWithMessage(context, rangeMessage);
+		if (!JsonIntegerValidation.validateIntConversion(value, context, rangeMessage)) {
+			return false;
 		}
 		int number = value.intValue();
 		if (number < min || number > max) {
-			return rejectWithMessage(context, rangeMessage);
+			return JsonIntegerValidation.rejectWithMessage(context, rangeMessage);
 		}
 		return true;
-	}
-
-	private boolean rejectWithMessage(ConstraintValidatorContext context, String message) {
-		context.disableDefaultConstraintViolation();
-		context.buildConstraintViolationWithTemplate(message).addConstraintViolation();
-		return false;
 	}
 }
