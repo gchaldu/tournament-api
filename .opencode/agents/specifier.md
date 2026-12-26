@@ -29,7 +29,7 @@ Convertí el issue que recibís en tres documentos: la spec, el design y las tar
 ## Antes de escribir
 
 - Leé las plantillas de `sdd/templates/` y las specs de `sdd/archive/` de las features que toca el issue.
-- Leé el código de esas features, para saber qué existe y qué falta.
+- Leé el código de esas features y el de `shared`, para saber qué existe y qué falta.
 - Elegí el id de la spec: el nombre de la funcionalidad en inglés y en kebab-case. Ejemplo: `match` para los partidos.
 - Si `sdd/in-progress/<id>/` ya existe, no empieces de cero: escribí en la spec las respuestas que recibiste y seguí desde el primer documento que no esté en `approved`.
 
@@ -62,7 +62,7 @@ Hacé los tres pasos seguidos, sin terminar tu trabajo entre uno y otro. Termin�
 Pasá cada documento a `status: approved` solo si cumple todo lo de su línea:
 
 - **Spec:** cada requisito tiene un escenario, cada escenario tiene un caso concreto con su status y su resultado, y no queda ninguna respuesta pendiente.
-- **Design:** cubre todos los escenarios de la spec y respeta la constitución.
+- **Design:** cubre todos los escenarios de la spec y respeta la constitución. Antes de sumar una clase a `shared`, buscá si ya hay una que haga casi lo mismo: reutilizala, o ampliala sin cambiar lo que ya hace. Si igual hace falta una nueva, explicá el motivo en **Alternativas**.
 - **Tareas:** entre todas cubren todos los escenarios de la spec, y los tests de cada tarea dan verde solo con lo construido hasta esa tarea. Cada tarea construye código: un escenario que ya se cumple con el código de otra tarea va en esa tarea, no en una propia.
 
 ## Informe
